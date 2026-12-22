@@ -24,6 +24,8 @@ let councilData = {
 let allCouncils = [];
 
 function calculateImpactScore(data) {
+  const isCollab = (i) => i?.isCollaboration === true || i?.isCollaboration === 1 || i?.isCollaboration === "1";
+  const weightOf = (i) => (isCollab(i) ? 0.25 : 1.0);
   const initiatives = data?.initiatives || data?.initiativeDetails || [];
   const approved = data?.approvedList || data?.approved || initiatives.filter((i) => i.status === "approved");
   const successful = data?.successfulInitiatives || initiatives.filter((i) => i.isSuccessful === true || i.isSuccessful === 1 || i.isSuccessful === "1");
@@ -31,13 +33,14 @@ function calculateImpactScore(data) {
   const rawBase = Number(data?.baseScore ?? data?.info?.baseScore ?? 0);
   const base = Number.isFinite(rawBase) ? Math.min(50, Math.max(0, rawBase)) : 0;
 
-  const activity = Math.min(initiatives.length * 0.5, 10);
-  const approval = Math.min(approved.length * 1.0, 10);
-  const execution = Math.min(successful.length * 3.0, 30);
-  const rejectionPenalty = Math.min(rejected.length * 1.5, 15);
+  const activity = Math.min(initiatives.reduce((sum, i) => sum + 0.5 * weightOf(i), 0), 10);
+  const approval = Math.min(approved.reduce((sum, i) => sum + 1.0 * weightOf(i), 0), 10);
+  const execution = Math.min(successful.reduce((sum, i) => sum + 3.0 * weightOf(i), 0), 30);
+  const rejectionPenalty = Math.min(rejected.filter((i) => !isCollab(i)).length * 1.5, 15);
 
   const today = new Date().toISOString().split("T")[0];
   const overduePenalty = initiatives.filter((i) =>
+    !isCollab(i) &&
     i.executionDate &&
     i.executionDate < today &&
     !(i.isSuccessful === true || i.isSuccessful === 1 || i.isSuccessful === "1")
@@ -122,6 +125,7 @@ async function enrichCouncilData() {
         id: id,
         name: d.info?.name || id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' '),
         color: d.info?.color || "#4e79db",
+        cardTheme: d.info?.cardTheme || "",
         homepage: d.info?.homepage || "#",
         feedbackFormUrl: d.info?.feedbackFormUrl || "",
         mission: d.info?.mission || "Mission pending...",
@@ -316,6 +320,157 @@ function renderCouncils() {
   topCouncils.forEach((council, index) => academicGrid.appendChild(createTopCouncilCard(council, index)));
 }
 
+const CARD_THEME_STORAGE_KEY = "cip_card_themes_v1";
+const DEFAULT_CARD_PRESETS = [
+  { name: "Royal Violet", start: "#100c22", mid: "#4824ab", end: "#c184ff" },
+  { name: "Ocean Gold", start: "#122638", mid: "#166a83", end: "#f0bd69" },
+  { name: "Berry Sunset", start: "#32132d", mid: "#9b3875", end: "#f2a874" },
+  { name: "Steel Sky", start: "#17252f", mid: "#31568e", end: "#b2c7ff" },
+  { name: "Forest Mint", start: "#0f2922", mid: "#15803d", end: "#6ee7b7" },
+  { name: "Crimson Dusk", start: "#2d0f18", mid: "#be123c", end: "#fda4af" }
+];
+
+function getLocalCardThemes() {
+  try { return JSON.parse(localStorage.getItem(CARD_THEME_STORAGE_KEY) || "{}"); }
+  catch { return {}; }
+}
+
+function resolveCardTheme(council, index = 0) {
+  const preset = DEFAULT_CARD_PRESETS[index % DEFAULT_CARD_PRESETS.length];
+  const base = { start: preset.start, mid: preset.mid, end: preset.end, badge: "CIP", tagline: "Council Hub" };
+  let remote = {};
+  if (council.cardTheme) {
+    try { remote = typeof council.cardTheme === "string" ? JSON.parse(council.cardTheme) : council.cardTheme; }
+    catch { remote = {}; }
+  }
+  const local = getLocalCardThemes()[council.id] || {};
+  return { ...base, ...remote, ...local };
+}
+
+function ensureCardThemeDialog() {
+  let dialog = document.getElementById("cardThemeDialog");
+  if (dialog) return dialog;
+  dialog = document.createElement("dialog");
+  dialog.id = "cardThemeDialog";
+  dialog.className = "card-theme-dialog";
+  dialog.innerHTML = `
+    <form method="dialog" class="ctd-head">
+      <div><p class="eyebrow">Visual Styling</p><h3 id="ctdTitle">Customize Card</h3></div>
+      <button class="icon-button" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </form>
+    <div class="ctd-body">
+      <div id="ctdPreview" class="ctd-preview">
+        <span id="ctdPrevInit" class="kgf-council-initials">CC</span>
+        <span id="ctdPrevBadge" class="ctd-prev-badge">CIP</span>
+        <div><b id="ctdPrevName">Council</b><small id="ctdPrevTag">Council Hub</small></div>
+      </div>
+      <div class="ctd-presets" id="ctdPresets"></div>
+      <div class="ctd-colors">
+        <label>Start <input type="color" id="ctdStart" /></label>
+        <label>Mid <input type="color" id="ctdMid" /></label>
+        <label>End <input type="color" id="ctdEnd" /></label>
+      </div>
+      <div class="ctd-fields">
+        <label>Badge <input type="text" id="ctdBadge" maxlength="6" placeholder="CIP" /></label>
+        <label>Tagline <input type="text" id="ctdTagline" maxlength="24" placeholder="Council Hub" /></label>
+      </div>
+      <div class="ctd-actions">
+        <button type="button" id="ctdReset" class="ctd-btn-secondary">Reset</button>
+        <button type="button" id="ctdSave" class="ctd-btn-primary">Save Style</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(dialog);
+  return dialog;
+}
+
+function openCardThemeEditor(council, index) {
+  const dialog = ensureCardThemeDialog();
+  const theme = resolveCardTheme(council, index);
+  const initials = council.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+  const startEl = dialog.querySelector("#ctdStart");
+  const midEl = dialog.querySelector("#ctdMid");
+  const endEl = dialog.querySelector("#ctdEnd");
+  const badgeEl = dialog.querySelector("#ctdBadge");
+  const tagEl = dialog.querySelector("#ctdTagline");
+  const preview = dialog.querySelector("#ctdPreview");
+
+  dialog.querySelector("#ctdTitle").textContent = `Style ${council.name}`;
+  dialog.querySelector("#ctdPrevInit").textContent = initials;
+  dialog.querySelector("#ctdPrevName").textContent = council.name;
+
+  startEl.value = theme.start;
+  midEl.value = theme.mid;
+  endEl.value = theme.end;
+  badgeEl.value = theme.badge || "CIP";
+  tagEl.value = theme.tagline || "Council Hub";
+
+  const updatePreview = () => {
+    preview.style.background = `linear-gradient(145deg, ${startEl.value}, ${midEl.value} 54%, ${endEl.value})`;
+    dialog.querySelector("#ctdPrevBadge").textContent = badgeEl.value || "CIP";
+    dialog.querySelector("#ctdPrevTag").textContent = tagEl.value || "Council Hub";
+  };
+  updatePreview();
+
+  const presetsWrap = dialog.querySelector("#ctdPresets");
+  presetsWrap.innerHTML = "";
+  DEFAULT_CARD_PRESETS.forEach((p) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ctd-preset-btn";
+    btn.innerHTML = `<i style="background:linear-gradient(135deg,${p.start},${p.mid},${p.end})"></i>${p.name}`;
+    btn.onclick = () => { startEl.value = p.start; midEl.value = p.mid; endEl.value = p.end; updatePreview(); };
+    presetsWrap.appendChild(btn);
+  });
+
+  [startEl, midEl, endEl, badgeEl, tagEl].forEach((el) => { el.oninput = updatePreview; });
+
+  dialog.querySelector("#ctdReset").onclick = () => {
+    const def = DEFAULT_CARD_PRESETS[index % DEFAULT_CARD_PRESETS.length];
+    startEl.value = def.start; midEl.value = def.mid; endEl.value = def.end;
+    badgeEl.value = "CIP"; tagEl.value = "Council Hub";
+    updatePreview();
+  };
+
+  dialog.querySelector("#ctdSave").onclick = async () => {
+    const nextTheme = {
+      start: startEl.value,
+      mid: midEl.value,
+      end: endEl.value,
+      badge: (badgeEl.value || "CIP").trim(),
+      tagline: (tagEl.value || "Council Hub").trim()
+    };
+    const store = getLocalCardThemes();
+    store[council.id] = nextTheme;
+    localStorage.setItem(CARD_THEME_STORAGE_KEY, JSON.stringify(store));
+    council.cardTheme = JSON.stringify(nextTheme);
+    renderCouncils();
+
+    try {
+      await fetch(`${API_BASE}/council/save`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: council.id,
+          name: council.name,
+          color: council.color,
+          mission: council.mission || "",
+          achievement: council.achievement || "",
+          homepage: council.homepage || "",
+          feedbackFormUrl: council.feedbackFormUrl || "",
+          cardTheme: JSON.stringify(nextTheme)
+        })
+      });
+    } catch (e) {
+      console.warn("Saved card theme locally; cloud sync pending.", e);
+    }
+    dialog.close();
+  };
+
+  dialog.showModal();
+}
+
 function createTopCouncilCard(council, index) {
   const card = document.createElement("article");
   card.className = "kgf-council-card reveal";
@@ -324,11 +479,13 @@ function createTopCouncilCard(council, index) {
   const project = council.mainProject?.title || "No active project";
   const status = council.mainProject?.status || "Not started";
   const progress = Number(council.mainProject?.progress || 0);
+  const theme = resolveCardTheme(council, index);
+  const posterStyle = `background:linear-gradient(145deg,${theme.start},${theme.mid} 54%,${theme.end});--card-badge:'${(theme.badge || "CIP").replace(/'/g, "")}'`;
 
   card.innerHTML = `
-    <div class="kgf-council-poster poster-${index % 4}"><span class="kgf-council-initials">${initials}</span><b>${council.name}</b><small>Council Hub</small></div>
+    <div class="kgf-council-poster poster-${index % 4}" style="${posterStyle}"><span class="kgf-council-initials">${initials}</span><b>${council.name}</b><small>${theme.tagline || "Council Hub"}</small></div>
     <div class="kgf-council-copy">
-      <div class="kgf-council-topline"><span>${status}</span><button class="feedback-btn" data-council="${council.name}" data-feedback-form-url="${council.feedbackFormUrl || ''}">Give feedback</button></div>
+      <div class="kgf-council-topline"><span>${status}</span><div class="kgf-card-actions"><button type="button" class="card-style-btn" title="Customize card style" aria-label="Customize ${council.name} card style"><i class="fa-solid fa-palette"></i></button><button class="feedback-btn" data-council="${council.name}" data-feedback-form-url="${council.feedbackFormUrl || ''}">Give feedback</button></div></div>
       <h3>${council.name}</h3>
       <div class="kgf-council-facts"><span>2026</span><i>•</i><span>Campus council</span><i>•</i><span>${project}</span></div>
       <div class="kgf-council-score"><b>★</b><strong>${council.impactScore}</strong><span>/ 100 impact score</span></div>
@@ -336,8 +493,16 @@ function createTopCouncilCard(council, index) {
       <div class="kgf-council-footer"><span>Project progress</span><div><i style="width:${Math.min(100, Math.max(0, progress))}%"></i></div><strong>${progress}%</strong></div>
     </div>`;
 
+  card.querySelector(".card-style-btn").addEventListener("click", (event) => {
+    event.stopPropagation();
+    openCardThemeEditor(council, index);
+  });
+
   const openCouncil = () => { window.location.href = `council.html?council=${encodeURIComponent(toSlug(council.name))}`; };
-  card.addEventListener("click", (event) => { if (!event.target.closest(".feedback-btn")) openCouncil(); });
+  card.addEventListener("click", (event) => {
+    if (event.target.closest(".feedback-btn") || event.target.closest(".card-style-btn")) return;
+    openCouncil();
+  });
   card.addEventListener("keydown", (event) => { if (event.key === "Enter") openCouncil(); });
   return card;
 }

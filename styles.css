@@ -1382,3 +1382,163 @@ body[data-page="detail"],body[data-page="initiative"]{background:linear-gradient
 
 /* Detail hero contrast: metrics and primary actions remain readable in both themes. */
 body[data-page="detail"] .detail-metric{background:#fff!important;border-color:#e3e8f0!important}body[data-page="detail"] .detail-metric-value{color:#152137!important}body[data-page="detail"] #detailHomepageLink,body[data-page="detail"] .btn-accent{color:#fff!important}[data-theme="dark"] body[data-page="detail"] .detail-metric{background:#202a39!important;border-color:#354155!important}[data-theme="dark"] body[data-page="detail"] .detail-metric-value{color:#f5f7fb!important}[data-theme="dark"] body[data-page="detail"] #detailHomepageLink,[data-theme="dark"] body[data-page="detail"] .btn-accent{background:#806be5!important;color:#fff!important;text-shadow:none!important}
+
+/* Final polish: crisp light/dark theme harmony + customizable council card styles. */
+.kgf-council-poster:after{content:var(--card-badge,"CIP")!important}
+.kgf-card-actions{display:flex;align-items:center;gap:6px;position:relative;z-index:2}
+.card-style-btn{display:grid;place-items:center;width:30px;height:30px;border-radius:999px;border:1px solid #d9dfe8;background:#fff;color:#334155;font-size:11px;cursor:pointer;transition:transform .15s ease,background .15s ease,color .15s ease}
+.card-style-btn:hover{transform:scale(1.06);background:#111b2a;color:#fff;border-color:#111b2a}
+
+/* Dark mode overhaul for main dashboard */
+[data-theme="dark"] html,
+html[data-theme="dark"],
+html[data-theme="dark"] body,
+[data-theme="dark"] body.cip-dashboard{
+  background:radial-gradient(circle at 80% -10%,#1d2c4f 0%,transparent 42%),#0b1120!important;
+  color:#f1f5f9!important;
+}
+[data-theme="dark"] .app-main{
+  background:#0f172a!important;
+  border-color:#1e293b!important;
+  box-shadow:0 24px 60px rgba(0,0,0,.45)!important;
+}
+[data-theme="dark"] .side-nav{
+  background:#0d1424!important;
+  border-color:#1e293b!important;
+}
+[data-theme="dark"] .brand{color:#f8fafc!important}
+[data-theme="dark"] .brand-mark{background:#6366f1!important;color:#fff!important}
+[data-theme="dark"] .side-link{color:#94a3b8!important}
+[data-theme="dark"] .side-link span{color:#94a3b8!important}
+[data-theme="dark"] .side-link:hover,
+[data-theme="dark"] .side-link.active{
+  background:#1e293b!important;
+  color:#f8fafc!important;
+}
+[data-theme="dark"] .side-link:hover span,
+[data-theme="dark"] .side-link.active span{color:#a5b4fc!important}
+[data-theme="dark"] .topbar{
+  background:rgba(13,20,36,.92)!important;
+  border-color:#1e293b!important;
+}
+[data-theme="dark"] .icon-button{
+  background:#1e293b!important;
+  border-color:#334155!important;
+  color:#e2e8f0!important;
+}
+[data-theme="dark"] .icon-button:hover{background:#334155!important;color:#fff!important}
+[data-theme="dark"] .notification-button>b{border-color:#1e293b!important}
+[data-theme="dark"] .explore-banner,
+[data-theme="dark"] .top-councils-panel{
+  background:#111b2e!important;
+  border-color:#1e293b!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.28)!important;
+}
+[data-theme="dark"] .top-councils-heading{border-color:#1e293b!important}
+[data-theme="dark"] .top-councils-heading a{color:#a5b4fc!important}
+[data-theme="dark"] .academic-year{color:#a5b4fc!important}
+[data-theme="dark"] .console-stats{border-color:#1e293b!important}
+[data-theme="dark"] .console-stat{background:#182338!important;border-color:#26344d!important}
+[data-theme="dark"] .kgf-council-card{
+  background:#111b2e!important;
+  border-color:#24324a!important;
+  box-shadow:0 14px 30px rgba(0,0,0,.3)!important;
+}
+[data-theme="dark"] .kgf-council-card:hover{
+  border-color:#4f46e5!important;
+  box-shadow:0 20px 42px rgba(0,0,0,.45)!important;
+}
+[data-theme="dark"] .kgf-council-copy{
+  background:linear-gradient(125deg,#111b2e 0%,#162238 100%)!important;
+}
+[data-theme="dark"] .kgf-council-copy:after{color:rgba(255,255,255,.035)!important}
+[data-theme="dark"] .kgf-council-topline>span{
+  background:rgba(99,102,241,.2)!important;
+  color:#c7d2fe!important;
+}
+[data-theme="dark"] .kgf-council-card .feedback-btn{
+  background:#f8fafc!important;
+  color:#0f172a!important;
+}
+[data-theme="dark"] .kgf-council-card .feedback-btn:hover{background:#e2e8f0!important}
+[data-theme="dark"] .card-style-btn{
+  background:#1e293b!important;
+  border-color:#334155!important;
+  color:#e2e8f0!important;
+}
+[data-theme="dark"] .card-style-btn:hover{background:#6366f1!important;border-color:#6366f1!important;color:#fff!important}
+[data-theme="dark"] .kgf-council-footer>div{background:#1e293b!important}
+[data-theme="dark"] .kgf-council-footer>div i{background:linear-gradient(90deg,#6366f1,#a5b4fc)!important}
+[data-theme="dark"] .kgf-council-facts i{color:#475569!important}
+[data-theme="dark"] .activity-drawer{
+  background:#0f172a!important;
+  border-color:#1e293b!important;
+}
+[data-theme="dark"] .drawer-head h2{color:#f8fafc!important}
+[data-theme="dark"] .activity-list a{
+  background:#182338!important;
+  border-color:#26344d!important;
+  color:#f1f5f9!important;
+}
+[data-theme="dark"] .activity-list a p:last-child{color:#cbd5e1!important}
+[data-theme="dark"] #feedbackDialog{
+  background:#111b2e!important;
+  border-color:#24324a!important;
+  color:#f1f5f9!important;
+}
+[data-theme="dark"] #feedbackDialog input,
+[data-theme="dark"] #feedbackDialog textarea{
+  background:#182338!important;
+  border-color:#334155!important;
+  color:#f8fafc!important;
+}
+
+/* Light mode polish */
+[data-theme="light"] .explore-banner,
+[data-theme="light"] .top-councils-panel,
+[data-theme="light"] .kgf-council-card{
+  border-color:#e2e8f0!important;
+}
+[data-theme="light"] .kgf-council-card:hover{
+  border-color:#cbd5e1!important;
+  box-shadow:0 20px 40px rgba(15,23,42,.1)!important;
+}
+
+/* Card Theme Customizer Modal */
+.card-theme-dialog{
+  width:min(440px,92vw);
+  border:1px solid #e2e8f0;
+  border-radius:18px;
+  padding:0;
+  background:#fff;
+  color:#0f172a;
+  box-shadow:0 24px 60px rgba(15,23,42,.25);
+  margin:auto;
+}
+[data-theme="dark"] .card-theme-dialog{
+  background:#111b2e;
+  border-color:#24324a;
+  color:#f1f5f9;
+}
+.ctd-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid rgba(148,163,184,.2)}
+.ctd-head h3{margin:2px 0 0;font-size:17px;font-weight:700}
+.ctd-body{padding:18px 20px;display:grid;gap:14px}
+.ctd-preview{position:relative;height:120px;border-radius:14px;padding:14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.ctd-preview b{display:block;font-family:"Outfit",sans-serif;font-size:20px;line-height:1}
+.ctd-preview small{font-size:10px;text-transform:uppercase;letter-spacing:.12em;opacity:.85}
+.ctd-prev-badge{position:absolute;top:14px;right:14px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);font-size:10px;font-weight:800}
+.ctd-presets{display:flex;flex-wrap:wrap;gap:6px}
+.ctd-preset-btn{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;border:1px solid rgba(148,163,184,.35);background:transparent;color:inherit;font-size:11px;cursor:pointer}
+.ctd-preset-btn:hover{background:rgba(148,163,184,.12)}
+.ctd-preset-btn i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.ctd-colors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ctd-colors label,.ctd-fields label{display:grid;gap:4px;font-size:11px;font-weight:600;color:#64748b}
+[data-theme="dark"] .ctd-colors label,[data-theme="dark"] .ctd-fields label{color:#94a3b8}
+.ctd-colors input[type="color"]{width:100%;height:32px;border:1px solid rgba(148,163,184,.35);border-radius:8px;background:transparent;cursor:pointer;padding:2px}
+.ctd-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ctd-fields input{padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,.35);background:transparent;color:inherit;font-size:12px}
+.ctd-actions{display:flex;gap:8px;padding-top:4px}
+.ctd-btn-secondary,.ctd-btn-primary{flex:1;padding:9px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+.ctd-btn-secondary{border:1px solid rgba(148,163,184,.35);background:transparent;color:inherit}
+.ctd-btn-primary{border:0;background:#111b2a;color:#fff}
+[data-theme="dark"] .ctd-btn-primary{background:#6366f1;color:#fff}
