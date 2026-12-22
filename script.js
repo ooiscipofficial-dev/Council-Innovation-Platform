@@ -10,7 +10,7 @@ const sharedProofVideos = [
 ];
 
 const API_BASE = "https://councilhub-backend.oois-cip-official.workers.dev/api";
-const COUNCIL_CACHE_KEY = "cip_council_cache_v6";
+const COUNCIL_CACHE_KEY = "cip_council_cache_v7_hoc_workspace";
 
 let councilData = {
   liveStatus: {
@@ -164,7 +164,7 @@ async function enrichCouncilData() {
         feedbackFormUrl: d.info?.feedbackFormUrl || "",
         mission: d.info?.mission || "Mission pending...",
         achievement: d.info?.achievement || "No major achievements yet.",
-        impactScore: calculateImpactScore(d),
+        impactScore: id === 'head-of-councils' ? null : calculateImpactScore(d),
         initiatives: (d.initiatives || []).map(i => i.title),
         initiativeDetails: d.initiatives || [],
         pendingInitiatives: d.pendingList || [],
@@ -348,7 +348,7 @@ card.innerHTML = `
 function renderCouncils() {
   if (!academicGrid) return;
   academicGrid.innerHTML = "";
-  const topCouncils = [...allCouncils]
+  const topCouncils = allCouncils.filter(council => council.id !== 'head-of-councils')
     .sort((a, b) => (b.impactScore || 0) - (a.impactScore || 0))
     .slice(0, 4);
   topCouncils.forEach((council, index) => academicGrid.appendChild(createTopCouncilCard(council, index)));
@@ -565,10 +565,11 @@ function renderHeroStats() {
     return;
   }
 
-  const totalCouncils = allCouncils.length;
-  const completed = allCouncils.filter((c) => c.mainProject?.status === "Completed").length;
-  const avgProgress = Math.round(allCouncils.reduce((sum, c) => sum + (c.mainProject?.progress || 0), 0) / totalCouncils);
-  const best = [...allCouncils].sort((a, b) => (b.impactScore || 0) - (a.impactScore || 0))[0];
+  const scoredCouncils = allCouncils.filter(council => council.id !== 'head-of-councils');
+  const totalCouncils = scoredCouncils.length;
+  const completed = scoredCouncils.filter((c) => c.mainProject?.status === "Completed").length;
+  const avgProgress = totalCouncils ? Math.round(scoredCouncils.reduce((sum, c) => sum + (c.mainProject?.progress || 0), 0) / totalCouncils) : 0;
+  const best = [...scoredCouncils].sort((a, b) => (b.impactScore || 0) - (a.impactScore || 0))[0];
 
   const stats = [
     { label: "Total Councils", value: totalCouncils },
@@ -598,7 +599,7 @@ function councilPerformance(council) {
 }
 
 function getSortedCouncilData() {
-  return [...allCouncils]
+  return allCouncils.filter(council => council.id !== 'head-of-councils')
     .sort((a, b) => b.impactScore - a.impactScore);
 }
 
@@ -978,7 +979,7 @@ function initCouncilDetailPage() {
   const metricBox = document.getElementById("detailMetrics");
   if (metricBox) {
     const metrics = [
-      { label: "Impact Score", value: `${council.impactScore}` },
+      { label: "Impact Score", value: council.id === 'head-of-councils' ? 'Not scored' : `${council.impactScore}` },
       { label: "Active Initiatives", value: `${council.initiatives.length}` }
     ];
     metricBox.innerHTML = metrics.map((metric) => `
