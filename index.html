@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" referrerpolicy="no-referrer" />
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=banners-initiatives-v1" />
 </head>
 <body class="cip-dashboard min-h-screen">
   <div id="loadingOverlay" class="fixed inset-0 z-[100] grid place-items-center bg-[#07111b] text-white"><p class="text-xs font-bold uppercase tracking-[.3em]">Loading council hub</p></div>
@@ -32,6 +32,7 @@
       </div>
     </header>
     <section class="dashboard-content">
+      <section id="siteBanners" class="site-banner-stack hidden" aria-live="polite" aria-label="Latest council banners"></section>
      <section class="explore-banner operating-console">
         <div class="console-copy"><p class="academic-year">Academic Year <span id="academicYear">2026 – 2027</span></p><h1>Council Operating Console</h1><h2>CIP: Council Innovation Platform Dashboard</h2><p>Unified visibility into active initiatives, delivery effort, approvals, and outcomes across academic and house councils.</p></div>
         <div id="heroStats" class="console-stats" aria-live="polite"></div>
@@ -47,5 +48,5 @@
     <p class="drawer-subtitle">Recent activity across every council.</p><div id="activityFeed" class="activity-list"></div>
   </aside>
   <dialog id="feedbackDialog" class="w-[92vw] max-w-lg rounded-2xl border p-0 border-theme surface-strong text-theme"><form method="dialog" class="border-b px-5 py-4 border-theme"><div class="flex items-center justify-between"><h3 id="feedbackTitle" class="text-lg font-semibold">Submit Feedback</h3><button class="rounded-lg border px-2 py-1 text-xs border-theme">Close</button></div></form><form id="feedbackForm" class="space-y-4 p-5"><input type="hidden" id="councilInput" /><div><label for="studentName" class="mb-1 block text-sm">Name</label><input id="studentName" required class="w-full rounded-lg border px-3 py-2 text-sm outline-none border-theme surface-input" /></div><div><label for="feedbackText" class="mb-1 block text-sm">Feedback</label><textarea id="feedbackText" required rows="4" class="w-full rounded-lg border px-3 py-2 text-sm outline-none border-theme surface-input"></textarea></div><button class="rounded-lg px-4 py-2 text-sm font-semibold text-white btn-accent">Submit</button></form></dialog>
-  <script src="script.js?v=top-councils-v4"></script>
+  <script src="script.js?v=banners-initiatives-v1"></script>
 </body></html>

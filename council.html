@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=banners-initiatives-v1" />
 </head>
 <body class="cip-dashboard min-h-screen" data-page="detail">
   <!-- Global Loading Overlay -->
@@ -67,6 +67,8 @@
       </div>
     </section>
 
+    <section id="councilBanners" class="site-banner-stack hidden mt-5" aria-live="polite" aria-label="Latest council banners"></section>
+
     <section class="mt-8 grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
       <article class="glass reveal rounded-2xl p-5 md:p-6">
         <h2 class="text-xl font-semibold">Strategic Analysis</h2>
@@ -92,6 +94,18 @@
         <p class="mt-1 text-sm text-muted">How ideas progressed from proposal to delivery checkpoints.</p>
         <div id="timelineRail" class="mt-5 space-y-3"></div>
       </article>
+    </section>
+
+    <section class="mt-8 glass reveal rounded-2xl p-5 md:p-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-[0.18em] text-muted">Explore council work</p>
+          <h2 class="mt-1 text-xl font-semibold">All Initiatives</h2>
+          <p class="mt-1 text-sm text-muted">Choose an initiative to open its details, leadership, and execution plan.</p>
+        </div>
+        <span id="allInitiativesCount" class="text-xs text-muted"></span>
+      </div>
+      <div id="allInitiativesList" class="initiative-directory mt-4"></div>
     </section>
 
     <section class="mt-8 glass reveal rounded-2xl p-5 md:p-6">
@@ -137,6 +151,6 @@
     <div id="calendarDialogBody" class="space-y-3 p-5 text-sm"></div>
   </dialog>
 
-  <script src="script.js?v=score-v5"></script>
+  <script src="script.js?v=banners-initiatives-v1"></script>
 </body>
 </html>

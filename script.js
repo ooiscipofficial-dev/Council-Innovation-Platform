@@ -23,6 +23,40 @@ let councilData = {
 
 let allCouncils = [];
 
+async function renderPublicBanners(containerId, councilId = "") {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  try {
+    const query = councilId ? `?councilId=${encodeURIComponent(councilId)}` : "";
+    const response = await fetch(`${API_BASE}/banners${query}`, { cache: "no-store" });
+    if (!response.ok) throw new Error("Banners unavailable");
+    const { banners = [] } = await response.json();
+    container.replaceChildren();
+    if (!banners.length) {
+      container.classList.add("hidden");
+      return;
+    }
+    banners.slice(0, 5).forEach((banner) => {
+      const card = document.createElement("article");
+      card.className = "public-banner-card";
+      const meta = document.createElement("p");
+      meta.className = "public-banner-meta";
+      meta.textContent = `${banner.isSiteWide ? "CIP-wide" : banner.councilName || "Council"} · ${formatDate(banner.createdAt)}`;
+      const title = document.createElement("h2");
+      title.textContent = banner.title || "Council update";
+      const message = document.createElement("p");
+      message.className = "public-banner-message";
+      message.textContent = banner.message || "";
+      card.append(meta, title, message);
+      container.append(card);
+    });
+    container.classList.remove("hidden");
+  } catch (error) {
+    console.warn("Could not load public council banners:", error);
+    container.classList.add("hidden");
+  }
+}
+
 function calculateImpactScore(data) {
   const isCollab = (i) => i?.isCollaboration === true || i?.isCollaboration === 1 || i?.isCollaboration === "1";
   const weightOf = (i) => (isCollab(i) ? 0.25 : 1.0);
@@ -891,6 +925,7 @@ function initHeroAnimation() {
 }
 
 async function initDashboardPage() {
+  await renderPublicBanners("siteBanners");
   const liveStatusText = document.getElementById("liveStatusText");
   if (liveStatusText) liveStatusText.textContent = `Live Status: ${councilData.liveStatus.message}`;
   
@@ -927,6 +962,7 @@ function initCouncilDetailPage() {
   }
 
   const themeProfile = getCouncilThemeProfile(council);
+  renderPublicBanners("councilBanners", council.id);
   const insight = buildStrategicInsights(council);
   const accent = council.color || "#5b8ef7";
   document.body.setAttribute("data-council-theme", themeProfile.key);
@@ -1026,6 +1062,35 @@ function initCouncilDetailPage() {
           </article>
         `;
       }).join("");
+    }
+  }
+
+  const allInitiativesList = document.getElementById("allInitiativesList");
+  const allInitiativesCount = document.getElementById("allInitiativesCount");
+  if (allInitiativesList) {
+    const initiatives = Array.isArray(council.initiativeDetails) ? council.initiativeDetails : [];
+    if (allInitiativesCount) allInitiativesCount.textContent = `${initiatives.length} initiative${initiatives.length === 1 ? "" : "s"}`;
+    allInitiativesList.replaceChildren();
+    if (!initiatives.length) {
+      const empty = document.createElement("p");
+      empty.className = "initiative-directory-empty";
+      empty.textContent = "No initiatives have been published for this council yet.";
+      allInitiativesList.append(empty);
+    } else {
+      initiatives.forEach((initiative) => {
+        const card = document.createElement("article");
+        card.className = "initiative-directory-item";
+        const title = document.createElement("a");
+        title.className = "initiative-directory-title";
+        title.textContent = initiative.title || "Untitled initiative";
+        if (initiative.id) title.href = `initiative.html?council=${encodeURIComponent(slug)}&initiative=${encodeURIComponent(initiative.id)}`;
+        else title.setAttribute("aria-disabled", "true");
+        const status = document.createElement("span");
+        status.className = "initiative-directory-status";
+        status.textContent = String(initiative.status || "Initiative").replace(/^./, letter => letter.toUpperCase());
+        card.append(title, status);
+        allInitiativesList.append(card);
+      });
     }
   }
 

@@ -1542,3 +1542,24 @@ html[data-theme="dark"] body,
 .ctd-btn-secondary{border:1px solid rgba(148,163,184,.35);background:transparent;color:inherit}
 .ctd-btn-primary{border:0;background:#111b2a;color:#fff}
 [data-theme="dark"] .ctd-btn-primary{background:#6366f1;color:#fff}
+
+/* Public council banners and initiative directory */
+.site-banner-stack{display:grid;gap:10px;margin:0 0 16px}
+.public-banner-card{padding:17px 20px;border:1px solid #dce5f1;border-left:4px solid #526b9a;border-radius:13px;background:linear-gradient(105deg,#fff,#f7f9fd);box-shadow:0 5px 18px rgba(26,42,67,.06)}
+.public-banner-meta{margin:0 0 5px;color:#69788d;font-size:10px;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+.public-banner-card h2{margin:0;color:#152137;font-size:17px;font-weight:800;letter-spacing:-.025em}
+.public-banner-message{margin:5px 0 0;color:#536174;font-size:13px;line-height:1.55;white-space:pre-wrap}
+.initiative-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:9px}
+.initiative-directory-item{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:12px 14px;border:1px solid #e5e9ef;border-radius:11px;background:#fff;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.initiative-directory-item:hover{transform:translateY(-1px);border-color:#bdc9dc;box-shadow:0 7px 17px rgba(30,48,74,.07)}
+.initiative-directory-title{min-width:0;color:#152137!important;font-size:13px;font-weight:700;line-height:1.35;text-decoration:none!important}
+.initiative-directory-title:hover{color:#3e62a0!important}
+.initiative-directory-title[aria-disabled="true"]{cursor:default;opacity:.65}
+.initiative-directory-status{flex:none;padding:4px 7px;border-radius:999px;background:#eef2f8;color:#617089;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.initiative-directory-empty{grid-column:1/-1;margin:0;padding:18px;border:1px dashed #cfd7e3;border-radius:11px;color:#788497;font-size:12px;text-align:center}
+[data-theme="dark"] .public-banner-card{border-color:#344055;border-left-color:#879bce;background:linear-gradient(105deg,#192333,#1d293b)}
+[data-theme="dark"] .public-banner-card h2,[data-theme="dark"] .initiative-directory-title{color:#eef3fb!important}
+[data-theme="dark"] .public-banner-meta,[data-theme="dark"] .public-banner-message{color:#b2bfd1}
+[data-theme="dark"] .initiative-directory-item{border-color:#303b4d;background:#192333}
+[data-theme="dark"] .initiative-directory-status{background:#2a3547;color:#c0cbdb}
+[data-theme="dark"] .initiative-directory-empty{border-color:#374458;color:#a6b3c5}
