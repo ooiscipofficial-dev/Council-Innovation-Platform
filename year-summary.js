@@ -8,7 +8,10 @@ if (councilId) {
   scope.textContent = `Public year summary for ${councilId.replaceAll('-', ' ')}.`;
 }
 
-fetch(`${SUMMARY_API}${councilId ? `?councilId=${encodeURIComponent(councilId)}` : ''}`, { cache: 'no-store' })
+const sourceParams = new URLSearchParams({ _fresh: String(Date.now()) });
+if (councilId) sourceParams.set('councilId', councilId);
+
+fetch(`${SUMMARY_API}?${sourceParams}`, { cache: 'no-store' })
   .then(async response => {
     const text = await response.text();
     if (!response.ok) throw new Error(text || 'Could not load the latest summary source.');
